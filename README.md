@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Straight Line
 
-## Getting Started
+An AI-powered daily planner for students, built as a mobile-style web app.
+Type things the way you'd say them ("MIS 325 Mon Wed 10-11:15", "essay draft due Friday"), check the preview, tap **Add**.
 
-First, run the development server:
+**Stack:** Next.js (App Router, TypeScript, Tailwind) · Supabase (auth + database) · Claude API (natural-language parsing) · Vercel (hosting)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Features
+
+- **Today** (home screen): today's classes, the Today to-do list with progress, and "Coming up" reminders.
+- **Calendar**: week strip plus a day timeline of color-coded time blocks. Weekly classes are typed once and repeat until an end date.
+- **All to-dos**: the master list, grouped by Overdue / Today / Tomorrow / This week / Later / No due date. "Do today" pulls any item onto Today.
+- **2-day reminders**: two days before a to-do is due, it shows up on Today with **Snooze till tomorrow**, **Do today** and **Done**. On the due date it lands on the Today list automatically.
+- **Rollover**: unfinished Today items carry over to the next day.
+- **Categories:** Class (blue), Study (purple), Work (amber), Personal (green). The AI picks one, and you can change it in the preview.
+- Email + password login (no email confirmation). Each user only sees their own data (Row Level Security).
+
+## Setup
+
+### 1. Supabase
+1. Create a project at [supabase.com](https://supabase.com).
+2. **SQL Editor → New query**: paste all of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
+3. **Authentication → Sign In / Providers → Email**: turn **off** "Confirm email" and save.
+4. **Project Settings → API** (or the **Connect** button): copy the **Project URL** and the **anon / publishable key**.
+
+### 2. Claude API key
+Create a key at [console.anthropic.com](https://console.anthropic.com) → API Keys. Each parse costs a fraction of a cent.
+
+### 3. Run locally
+Fill in `.env.local` (copy from `.env.example`):
+
+```
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+ANTHROPIC_API_KEY=...
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```bash
+npm install
+npm run dev
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Open http://localhost:3000.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 4. GitHub
+Create an empty repository on GitHub, then:
 
-## Learn More
+```bash
+git remote add origin https://github.com/<you>/straight-line.git
+git push -u origin main
+```
 
-To learn more about Next.js, take a look at the following resources:
+### 5. Vercel
+1. [vercel.com/new](https://vercel.com/new) → import the GitHub repo (framework: Next.js, root: this folder).
+2. Under **Environment Variables**, add the same three variables as `.env.local`.
+3. Deploy. Every push to `main` redeploys automatically.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project layout
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/app/page.tsx            Main app (renders the Planner)
+src/app/login/page.tsx      Log in / sign up
+src/app/api/parse/route.ts  Claude: text -> event or to-do draft (server only)
+src/proxy.ts                Keeps the Supabase session fresh, redirects signed-out users
+src/components/             Planner, TodayView, CalendarView, TodosView, SmartInput, PreviewCard, TodoRow, Footer
+src/lib/dates.ts            Date helpers + Today / reminder / repeat rules
+supabase/schema.sql         Tables + Row Level Security
+```
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Made for MIS325.
