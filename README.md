@@ -46,14 +46,14 @@ Open http://localhost:3000.
 Create an empty repository on GitHub, then:
 
 ```bash
-git remote add origin https://github.com/<you>/straight-line.git
-git push -u origin main
+git remote add origin https://github.com/davylanding/straight-line.git
+git push -u origin master
 ```
 
 ### 5. Vercel
 1. [vercel.com/new](https://vercel.com/new) → import the GitHub repo (framework: Next.js, root: this folder).
 2. Under **Environment Variables**, add the same three variables as `.env.local`.
-3. Deploy. Every push to `main` redeploys automatically.
+3. Deploy. Every push to `master` redeploys automatically.
 
 ## Project layout
 
