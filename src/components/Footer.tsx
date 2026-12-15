@@ -1,6 +1,6 @@
 export default function Footer() {
   return (
-    <footer className="py-2 text-center text-[11px] font-medium tracking-wide text-slate-400">
+    <footer className="shrink-0 py-2.5 text-center text-xs font-semibold tracking-wide text-slate-500">
       Made for MIS325
     </footer>
   );

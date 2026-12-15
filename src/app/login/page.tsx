@@ -16,15 +16,37 @@ export default function LoginPage() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+    if (!url || url.includes("your-project-id") || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+      setError(
+        "Supabase isn't connected yet. Put your Project URL and anon key in .env.local (locally) or in Vercel's Environment Variables, then restart / redeploy."
+      );
+      return;
+    }
+
     setBusy(true);
-    const supabase = createClient();
-    const { data, error } =
-      mode === "login"
-        ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password });
+    let data, error;
+    try {
+      const supabase = createClient();
+      ({ data, error } =
+        mode === "login"
+          ? await supabase.auth.signInWithPassword({ email, password })
+          : await supabase.auth.signUp({ email, password }));
+    } catch {
+      setBusy(false);
+      setError("Can't reach Supabase. Check that NEXT_PUBLIC_SUPABASE_URL is your real Project URL and that the project isn't paused.");
+      return;
+    }
     setBusy(false);
     if (error) {
-      setError(error.message);
+      setError(
+        error.message === "Failed to fetch" || error.name === "AuthRetryableFetchError"
+          ? "Can't reach Supabase. Check that NEXT_PUBLIC_SUPABASE_URL is your real Project URL and that the project isn't paused."
+          : error.message === "Invalid login credentials"
+            ? "Wrong email or password. New here? Tap “Create an account” below."
+            : error.message
+      );
       return;
     }
     if (mode === "signup" && !data.session) {
@@ -36,7 +58,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex flex-1 flex-col px-6">
+    <main className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-6">
       <div className="flex flex-1 flex-col justify-center">
         <div className="mb-10">
           <div className="mb-5 flex items-center gap-2">

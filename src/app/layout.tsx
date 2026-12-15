@@ -23,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${geistSans.variable} h-full antialiased`}>
       <body className="min-h-full bg-[#e9ebf0] md:py-8">
         {/* Phone-width frame: full screen on phones, a centered "device" on laptops */}
-        <div className="phone relative mx-auto flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-[#f4f5f8] md:h-[860px] md:rounded-[36px] md:shadow-2xl md:ring-1 md:ring-black/5">
+        <div className="phone relative mx-auto flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-[#f4f5f8] md:h-[min(860px,calc(100dvh-4rem))] md:rounded-[36px] md:shadow-2xl md:ring-1 md:ring-black/5">
           {children}
         </div>
       </body>
