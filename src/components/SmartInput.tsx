@@ -3,37 +3,29 @@
 import { useState } from "react";
 import type { EventDraft, TodoDraft } from "@/lib/types";
 import { todayISO } from "@/lib/dates";
+import { parseEvent, parseTodo } from "@/lib/parse";
 import { EventPreview, TodoPreview } from "./PreviewCard";
 
 type Props =
   | { kind: "event"; placeholder: string; onAdd: (d: EventDraft) => Promise<void> }
   | { kind: "todo"; placeholder: string; onAdd: (d: TodoDraft) => Promise<void> };
 
-/** One input box: type naturally -> AI preview card -> tap Add. */
+/** One input box: type naturally -> preview card -> tap Add. */
 export default function SmartInput(props: Props) {
   const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
+  const busy = false;
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<EventDraft | TodoDraft | null>(null);
 
-  async function submit(e: React.FormEvent) {
+  function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!text.trim() || busy) return;
-    setBusy(true);
     setError(null);
     try {
-      const res = await fetch("/api/parse", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, kind: props.kind, today: todayISO() }),
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Something went wrong.");
-      setDraft(json.draft);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
-    } finally {
-      setBusy(false);
+      // Parsed right here in the browser: free, instant, no API key
+      setDraft(props.kind === "event" ? parseEvent(text, todayISO()) : parseTodo(text, todayISO()));
+    } catch {
+      setError("Couldn't read that. Try something like “Dentist Tuesday 9am”.");
     }
   }
 

@@ -9,7 +9,7 @@ const geistSans = Geist({
 
 export const metadata: Metadata = {
   title: "Straight Line",
-  description: "An AI-powered daily planner for students: time blocks, to-dos and reminders.",
+  description: "A smart daily planner for students: time blocks, to-dos and reminders.",
 };
 
 export const viewport: Viewport = {

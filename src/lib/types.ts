@@ -34,6 +34,6 @@ export type Todo = {
   created_at: string;
 };
 
-// What the AI returns (and the preview card edits) before saving
+// What the parser returns (and the preview card edits) before saving
 export type EventDraft = Omit<CalEvent, "id">;
 export type TodoDraft = { title: string; category: Category; due_date: string | null };
